@@ -9,6 +9,7 @@ Usage:
 import argparse
 import base64
 import os
+import re
 import subprocess
 import sys
 from dataclasses import dataclass, field
@@ -344,7 +345,7 @@ def clone_repo(repo_url: str, target_dir: Path, branch: Optional[str] = None) ->
     cmd.extend([repo_url, str(target_dir)])
 
     try:
-        result = subprocess.run(cmd, capture_output=True, text=True, timeout=300)
+        result = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", timeout=300)
         if result.returncode != 0:
             print(f"  錯誤：git clone 失敗")
             if result.stderr:
@@ -356,6 +357,32 @@ def clone_repo(repo_url: str, target_dir: Path, branch: Optional[str] = None) ->
         return False
     except FileNotFoundError:
         print("  錯誤：找不到 git 指令。請確認已安裝 Git。")
+        return False
+
+
+def slugify(text: str, max_length: int = 50) -> str:
+    """將文字轉為 git branch 安全的 slug。"""
+    text = text.lower().strip()
+    text = re.sub(r'[\s_:]+', '-', text)
+    text = re.sub(r'[^\w\u4e00-\u9fff-]', '', text)
+    text = re.sub(r'-{2,}', '-', text)
+    text = text.strip('-')
+    if len(text) > max_length:
+        text = text[:max_length].rstrip('-')
+    return text
+
+
+def create_feature_branch(repo_dir: Path, branch_name: str) -> bool:
+    """在 clone 好的 repo 中建立 feature 開發分支。"""
+    cmd = ["git", "-C", str(repo_dir), "checkout", "-b", branch_name]
+    try:
+        result = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", timeout=30)
+        if result.returncode != 0:
+            if result.stderr:
+                print(f"  {result.stderr.strip()}")
+            return False
+        return True
+    except (subprocess.TimeoutExpired, FileNotFoundError):
         return False
 
 
@@ -421,6 +448,11 @@ def parse_args() -> argparse.Namespace:
         "--branch", "-b",
         default=None,
         help="Clone 後切換到指定分支",
+    )
+    parser.add_argument(
+        "--no-feature-branch",
+        action="store_true",
+        help="Clone repo 後不自動建立 feature 開發分支",
     )
 
     return parser.parse_args()
@@ -494,6 +526,7 @@ def main():
 
     # --- 4. Clone repo ---
     clone_success = False
+    feature_branch_name = ""
     if not args.no_clone:
         branch_info = f"（分支：{args.branch}）" if args.branch else ""
         print(f"[4/4] Clone GitHub Repo {branch_info}...")
@@ -501,6 +534,14 @@ def main():
         clone_success = clone_repo(args.repo, repo_dir, args.branch)
         if clone_success:
             print("  [v] Clone 完成")
+            # 自動建立 feature 開發分支
+            if not args.no_feature_branch:
+                feature_branch_name = f"feature/{item_id}-{slugify(work_item.title)}"
+                if create_feature_branch(repo_dir, feature_branch_name):
+                    print(f"  [v] Feature branch: {feature_branch_name}")
+                else:
+                    print("  [x] Feature branch 建立失敗")
+                    feature_branch_name = ""
         else:
             print("  [x] Clone 失敗（specs 仍保留）")
     else:
@@ -516,6 +557,8 @@ def main():
     print(f"  Specs 檔案 : _work-item-info.md" + (f", {', '.join(downloaded_files)}" if downloaded_files else ""))
     if not args.no_clone:
         print(f"  Repo Clone : {'[v] 成功' if clone_success else '[x] 失敗'}")
+        if feature_branch_name:
+            print(f"  Branch     : {feature_branch_name}")
     print()
     print(f"目錄結構：")
     print(f"  {work_dir}/")
