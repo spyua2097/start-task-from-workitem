@@ -14,5 +14,12 @@ else
     echo "⚠ Claude Code not authenticated. Run: claude login"
 fi
 
+# 檢查 GitHub CLI 認證狀態
+if [ -n "$GH_TOKEN" ]; then
+    echo "✓ GitHub CLI authenticated via GH_TOKEN"
+else
+    echo "⚠ GH_TOKEN not set. GitHub operations may fail."
+fi
+
 # 執行傳入的命令
 exec "$@"
