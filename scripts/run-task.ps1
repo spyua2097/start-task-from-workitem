@@ -3,6 +3,9 @@ param(
     [Parameter(Mandatory=$true)]
     [string]$WorkItemId,
 
+    [Parameter(Mandatory=$true)]
+    [string]$Repo,
+
     [string]$Prompt = "請根據 /workspace/specs 中的規格，在 /workspace/repo 中實作程式碼。參考 /workspace/skills 中的範例。"
 )
 
@@ -16,7 +19,7 @@ Pop-Location
 
 # 2. 執行 start_task.py 準備任務環境
 Write-Host "=== 準備任務環境 ===" -ForegroundColor Cyan
-python start_task.py $WorkItemId
+python start_task.py $WorkItemId --repo $Repo
 
 # 3. 設定 mount 路徑
 $taskDir = ".\test-output1\work-item-$WorkItemId"
