@@ -1,0 +1,30 @@
+version: '3.8'
+
+services:
+  claude-worker:
+    build: .
+    image: claude-code-worker:latest
+    container_name: claude-worker
+    stdin_open: true
+    tty: true
+    volumes:
+      # 持久化 Claude Code 認證
+      - claude-auth:/home/coder/.claude
+
+      # Skills repo (唯讀)
+      - ${SKILLS_PATH:-./skills-repo}:/workspace/skills:ro
+
+      # 任務規格 (動態 mount，唯讀)
+      - ${SPECS_PATH:-./test-output1/work-item-114453/specs}:/workspace/specs:ro
+
+      # 工作用 repo (可寫入)
+      - ${REPO_PATH:-./test-output1/work-item-114453/repo}:/workspace/repo:rw
+
+    environment:
+      - WORK_ITEM_ID=${WORK_ITEM_ID:-}
+
+    working_dir: /workspace
+
+volumes:
+  claude-auth:
+    name: claude-code-auth

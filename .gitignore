@@ -17,3 +17,8 @@ build/
 
 # Output
 work-item-*/
+
+# Docker automation
+skills-repo/
+
+settings.local.json
