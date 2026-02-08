@@ -8,8 +8,8 @@ services:
     stdin_open: true
     tty: true
     volumes:
-      # 持久化 Claude Code 認證
-      - claude-auth:/home/coder/.claude
+      # 掛載 host 的 Claude Code OAuth 憑證（唯讀）
+      - ${HOME}/.claude/.credentials.json:/home/coder/.claude/.credentials.json:ro
 
       # Skills repo (唯讀)
       - ${SKILLS_PATH:-./skills-repo}:/workspace/skills:ro
@@ -26,6 +26,3 @@ services:
 
     working_dir: /workspace
 
-volumes:
-  claude-auth:
-    name: claude-code-auth

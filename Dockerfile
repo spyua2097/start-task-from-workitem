@@ -26,6 +26,10 @@ RUN useradd -m -s /bin/bash coder
 RUN mkdir -p /workspace/skills /workspace/specs /workspace/repo && \
     chown -R coder:coder /workspace
 
+# 預先建立 ~/.claude/ 目錄（避免 Docker volume mount 時以 root 建立）
+RUN mkdir -p /home/coder/.claude && \
+    chown coder:coder /home/coder/.claude
+
 # 複製 entrypoint
 COPY --chown=coder:coder scripts/entrypoint.sh /usr/local/bin/
 RUN chmod +x /usr/local/bin/entrypoint.sh
