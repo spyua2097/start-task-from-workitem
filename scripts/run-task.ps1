@@ -6,7 +6,7 @@ param(
     [Parameter(Mandatory=$true)]
     [string]$Repo,
 
-    [string]$Prompt = "請讀取 /workspace/specs 中的 Taskfile（檔名以 TASK- 開頭的 .md 檔），依照其中「具體執行步驟」章節的指示，在 /workspace/repo 中完成所有工作。可參考 /workspace/skills 中的範例。"
+    [string]$Prompt = "請讀取 /workspace/specs 中的 Taskfile（檔名以 TASK- 開頭的 .md 檔），依照其中「具體執行步驟」章節的指示，在 /workspace/repo 中完成所有工作。可參考 /workspace/skills 中的範例。完成後，請在 /workspace/repo 中 commit 所有變更並使用 gh pr create 發送 Pull Request。"
 )
 
 $ErrorActionPreference = "Stop"

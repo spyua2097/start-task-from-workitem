@@ -43,3 +43,37 @@ class ParentInfo:
     """Parent Work Item 簡要資訊。"""
     id: int
     title: str
+
+
+@dataclass
+class TaskResult:
+    """端到端任務執行結果，用於 JSON 輸出。"""
+    status: str  # "success" | "error"
+    work_item_id: int
+    work_item_title: str = ""
+    branch_name: str = ""
+    pr_url: str = ""
+    specs_path: str = ""
+    repo_path: str = ""
+    logs_path: str = ""
+    phases_completed: list[str] = field(default_factory=list)
+    errors: list[str] = field(default_factory=list)
+    warnings: list[str] = field(default_factory=list)
+    duration_seconds: float = 0.0
+
+    def to_dict(self) -> dict:
+        """轉為 camelCase dict（對接 JS 前端）。"""
+        return {
+            "status": self.status,
+            "workItemId": self.work_item_id,
+            "workItemTitle": self.work_item_title,
+            "branchName": self.branch_name,
+            "prUrl": self.pr_url,
+            "specsPath": self.specs_path,
+            "repoPath": self.repo_path,
+            "logsPath": self.logs_path,
+            "phasesCompleted": self.phases_completed,
+            "errors": self.errors,
+            "warnings": self.warnings,
+            "durationSeconds": self.duration_seconds,
+        }
