@@ -31,7 +31,7 @@ RUN mkdir -p /home/coder/.claude && \
     chown coder:coder /home/coder/.claude
 
 # 複製 entrypoint
-COPY --chown=coder:coder scripts/entrypoint.sh /usr/local/bin/
+COPY --chown=coder:coder docker/entrypoint.sh /usr/local/bin/
 RUN chmod +x /usr/local/bin/entrypoint.sh
 
 USER coder

@@ -17,6 +17,10 @@ build/
 
 # Output
 work-item-*/
+test-output*/
+
+# Windows reserved device names
+nul
 
 # Docker automation
 skills-repo/

@@ -2,7 +2,9 @@ version: '3.8'
 
 services:
   claude-worker:
-    build: .
+    build:
+      context: .
+      dockerfile: docker/Dockerfile
     image: claude-code-worker:latest
     container_name: claude-worker
     stdin_open: true

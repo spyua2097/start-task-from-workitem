@@ -45,8 +45,12 @@ python start_task.py <work-item-id> --repo <github-repo-url> [options]
 - `spec_generator.py` — `generate_work_item_info()` 從 Work Item 資料產生 `_work-item-info.md`
 - `utils.py` — `html_to_text()`（HTML→純文字，使用 HTMLParser）、`slugify()`（文字→分支安全 slug，支援 CJK）
 
-**Docker 環境（`Dockerfile` + `docker-compose.yml`）：**
-Docker 映像檔（基於 `node:22-bookworm`）包含 Java 17、Maven、Git、GitHub CLI 與 Claude Code CLI。設計用於在容器內執行 Claude Code，specs 與 repo 以 volume 掛載。`scripts/entrypoint.sh` 從 skills repo 連結 `.claude` 設定並檢查認證狀態。
+**Docker 環境（`docker/` + `docker-compose.yml`）：**
+`docker/Dockerfile` 定義映像檔（基於 `node:22-bookworm`），包含 Java 17、Maven、Git、GitHub CLI 與 Claude Code CLI。`docker/entrypoint.sh` 從 skills repo 連結 `.claude` 設定並檢查認證狀態。`docker-compose.yml` 留在根目錄（volume mount 路徑依賴）。設計用於在容器內執行 Claude Code，specs 與 repo 以 volume 掛載。
+
+**`scripts/` — Host 端自動化腳本（PowerShell）：**
+- `init-docker.ps1` — 首次設定：複製 skills repo、建置映像檔、啟動容器
+- `run-task.ps1` — 完整流程：準備 specs → 重啟容器 → 執行 Claude Code
 
 ## 輸出目錄結構
 
