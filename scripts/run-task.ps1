@@ -11,6 +11,9 @@ param(
 
 $ErrorActionPreference = "Stop"
 
+# Windows 相容：docker-compose.yml 需要 HOME 變數
+if (-not $env:HOME) { $env:HOME = $env:USERPROFILE }
+
 # 1. 更新 Skills repo
 Write-Host "=== 更新 Skills repo ===" -ForegroundColor Cyan
 Push-Location ".\skills-repo"
@@ -19,7 +22,7 @@ Pop-Location
 
 # 2. 執行 start_task.py 準備任務環境
 Write-Host "=== 準備任務環境 ===" -ForegroundColor Cyan
-python start_task.py $WorkItemId --repo $Repo
+python run_task.py $WorkItemId --repo $Repo --skip-docker
 
 # 3. 設定 mount 路徑
 $taskDir = ".\work-item-$WorkItemId"

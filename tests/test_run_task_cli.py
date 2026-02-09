@@ -5,7 +5,7 @@ from unittest.mock import patch, MagicMock
 
 import pytest
 
-from src.models import TaskResult
+from task_runner.models import TaskResult
 from run_task import _parse_args, _load_config, main
 
 _BASE_ARGV = ["run_task.py", "12345", "--repo", "https://github.com/org/repo"]

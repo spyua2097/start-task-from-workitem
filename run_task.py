@@ -22,8 +22,8 @@ try:
 except ImportError:
     load_dotenv = None
 
-from src.models import Config
-from src.run_task_core import run_task
+from task_runner.models import Config
+from task_runner.run_task_core import run_task
 
 
 def _progress(msg: str) -> None:

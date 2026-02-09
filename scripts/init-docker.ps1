@@ -2,6 +2,9 @@
 
 $ErrorActionPreference = "Stop"
 
+# Windows 相容：docker-compose.yml 需要 HOME 變數
+if (-not $env:HOME) { $env:HOME = $env:USERPROFILE }
+
 Write-Host "=== Claude Code Docker 環境初始化 ===" -ForegroundColor Cyan
 
 # 1. Clone Skills repo (如果不存在)

@@ -5,7 +5,7 @@ from unittest.mock import patch, MagicMock
 
 import pytest
 
-from src.docker_manager import (
+from task_runner.docker_manager import (
     extract_pr_url,
     check_docker_available,
     _get_compose_cmd,
@@ -50,24 +50,24 @@ class TestExtractPrUrl:
 # check_docker_available
 # ---------------------------------------------------------------------------
 class TestCheckDockerAvailable:
-    @patch("src.docker_manager.subprocess.run")
+    @patch("task_runner.docker_manager.subprocess.run")
     def test_success(self, mock_run):
         mock_run.return_value = MagicMock(returncode=0)
         check_docker_available()  # 不應拋錯
         mock_run.assert_called_once()
 
-    @patch("src.docker_manager.subprocess.run")
+    @patch("task_runner.docker_manager.subprocess.run")
     def test_daemon_not_running(self, mock_run):
         mock_run.return_value = MagicMock(returncode=1)
         with pytest.raises(RuntimeError, match="Docker daemon 未啟動"):
             check_docker_available()
 
-    @patch("src.docker_manager.subprocess.run", side_effect=FileNotFoundError)
+    @patch("task_runner.docker_manager.subprocess.run", side_effect=FileNotFoundError)
     def test_docker_not_installed(self, mock_run):
         with pytest.raises(RuntimeError, match="找不到 docker 指令"):
             check_docker_available()
 
-    @patch("src.docker_manager.subprocess.run", side_effect=subprocess.TimeoutExpired(cmd="docker info", timeout=15))
+    @patch("task_runner.docker_manager.subprocess.run", side_effect=subprocess.TimeoutExpired(cmd="docker info", timeout=15))
     def test_timeout(self, mock_run):
         with pytest.raises(RuntimeError, match="回應逾時"):
             check_docker_available()
@@ -77,12 +77,12 @@ class TestCheckDockerAvailable:
 # _get_compose_cmd
 # ---------------------------------------------------------------------------
 class TestGetComposeCmd:
-    @patch("src.docker_manager.subprocess.run")
+    @patch("task_runner.docker_manager.subprocess.run")
     def test_v2_preferred(self, mock_run):
         mock_run.return_value = MagicMock(returncode=0)
         assert _get_compose_cmd() == ["docker", "compose"]
 
-    @patch("src.docker_manager.subprocess.run")
+    @patch("task_runner.docker_manager.subprocess.run")
     def test_fallback_to_v1(self, mock_run):
         def side_effect(cmd, **kwargs):
             if cmd == ["docker", "compose", "version"]:
@@ -94,7 +94,7 @@ class TestGetComposeCmd:
         mock_run.side_effect = side_effect
         assert _get_compose_cmd() == ["docker-compose"]
 
-    @patch("src.docker_manager.subprocess.run")
+    @patch("task_runner.docker_manager.subprocess.run")
     def test_neither_available_raises(self, mock_run):
         mock_run.return_value = MagicMock(returncode=1)
         with pytest.raises(RuntimeError, match="找不到 docker compose"):
@@ -105,7 +105,7 @@ class TestGetComposeCmd:
 # ensure_skills_repo
 # ---------------------------------------------------------------------------
 class TestEnsureSkillsRepo:
-    @patch("src.docker_manager.subprocess.run")
+    @patch("task_runner.docker_manager.subprocess.run")
     def test_clone_when_not_exists(self, mock_run, tmp_path):
         mock_run.return_value = MagicMock(returncode=0)
         result = ensure_skills_repo(tmp_path)
@@ -114,7 +114,7 @@ class TestEnsureSkillsRepo:
         call_args = mock_run.call_args[0][0]
         assert "clone" in call_args
 
-    @patch("src.docker_manager.subprocess.run")
+    @patch("task_runner.docker_manager.subprocess.run")
     def test_pull_when_exists(self, mock_run, tmp_path):
         skills_dir = tmp_path / "skills-repo"
         skills_dir.mkdir()
@@ -124,7 +124,7 @@ class TestEnsureSkillsRepo:
         call_args = mock_run.call_args[0][0]
         assert "pull" in call_args
 
-    @patch("src.docker_manager.subprocess.run")
+    @patch("task_runner.docker_manager.subprocess.run")
     def test_pull_failure_warns_but_continues(self, mock_run, tmp_path):
         skills_dir = tmp_path / "skills-repo"
         skills_dir.mkdir()
@@ -133,7 +133,7 @@ class TestEnsureSkillsRepo:
         result = ensure_skills_repo(tmp_path)
         assert result == skills_dir
 
-    @patch("src.docker_manager.subprocess.run")
+    @patch("task_runner.docker_manager.subprocess.run")
     def test_clone_failure_raises(self, mock_run, tmp_path):
         mock_run.return_value = MagicMock(returncode=1, stderr="auth failed")
         with pytest.raises(RuntimeError, match="Clone skills repo 失敗"):
@@ -144,15 +144,15 @@ class TestEnsureSkillsRepo:
 # ensure_docker_image
 # ---------------------------------------------------------------------------
 class TestEnsureDockerImage:
-    @patch("src.docker_manager.subprocess.run")
+    @patch("task_runner.docker_manager.subprocess.run")
     def test_image_exists_skips_build(self, mock_run, tmp_path):
         mock_run.return_value = MagicMock(returncode=0, stdout="abc123\n")
         ensure_docker_image(tmp_path)
         # 只呼叫 docker images，不呼叫 compose build
         assert mock_run.call_count == 1
 
-    @patch("src.docker_manager._get_compose_cmd", return_value=["docker", "compose"])
-    @patch("src.docker_manager.subprocess.run")
+    @patch("task_runner.docker_manager._get_compose_cmd", return_value=["docker", "compose"])
+    @patch("task_runner.docker_manager.subprocess.run")
     def test_image_not_exists_triggers_build(self, mock_run, mock_compose, tmp_path):
         def side_effect(cmd, **kwargs):
             if "images" in cmd:
@@ -163,8 +163,8 @@ class TestEnsureDockerImage:
         ensure_docker_image(tmp_path)
         assert mock_run.call_count == 2  # images check + build
 
-    @patch("src.docker_manager._get_compose_cmd", return_value=["docker", "compose"])
-    @patch("src.docker_manager.subprocess.run")
+    @patch("task_runner.docker_manager._get_compose_cmd", return_value=["docker", "compose"])
+    @patch("task_runner.docker_manager.subprocess.run")
     def test_build_failure_raises(self, mock_run, mock_compose, tmp_path):
         def side_effect(cmd, **kwargs):
             if "images" in cmd:
@@ -184,8 +184,8 @@ class TestRestartContainer:
         """建立測試用的 specs/repo/logs/skills 路徑。"""
         return tmp_path / "specs", tmp_path / "repo", tmp_path / "logs", tmp_path / "skills"
 
-    @patch("src.docker_manager._get_compose_cmd", return_value=["docker", "compose"])
-    @patch("src.docker_manager.subprocess.run")
+    @patch("task_runner.docker_manager._get_compose_cmd", return_value=["docker", "compose"])
+    @patch("task_runner.docker_manager.subprocess.run")
     def test_calls_down_then_up(self, mock_run, mock_compose, tmp_path):
         mock_run.return_value = MagicMock(returncode=0)
         specs, repo, logs, skills = self._make_paths(tmp_path)
@@ -199,8 +199,8 @@ class TestRestartContainer:
         assert "up" in second_call_cmd
         assert "-d" in second_call_cmd
 
-    @patch("src.docker_manager._get_compose_cmd", return_value=["docker", "compose"])
-    @patch("src.docker_manager.subprocess.run")
+    @patch("task_runner.docker_manager._get_compose_cmd", return_value=["docker", "compose"])
+    @patch("task_runner.docker_manager.subprocess.run")
     def test_env_vars_passed(self, mock_run, mock_compose, tmp_path):
         mock_run.return_value = MagicMock(returncode=0)
         specs, repo, logs, skills = self._make_paths(tmp_path)
@@ -214,8 +214,8 @@ class TestRestartContainer:
         assert env["SKILLS_PATH"] == str(skills)
         assert env["WORK_ITEM_ID"] == "42"
 
-    @patch("src.docker_manager._get_compose_cmd", return_value=["docker", "compose"])
-    @patch("src.docker_manager.subprocess.run")
+    @patch("task_runner.docker_manager._get_compose_cmd", return_value=["docker", "compose"])
+    @patch("task_runner.docker_manager.subprocess.run")
     def test_creates_logs_dir(self, mock_run, mock_compose, tmp_path):
         mock_run.return_value = MagicMock(returncode=0)
         logs = tmp_path / "new_logs_dir"
@@ -224,8 +224,8 @@ class TestRestartContainer:
         restart_container(tmp_path, tmp_path / "s", tmp_path / "r", logs, tmp_path / "sk", 1)
         assert logs.exists()
 
-    @patch("src.docker_manager._get_compose_cmd", return_value=["docker", "compose"])
-    @patch("src.docker_manager.subprocess.run")
+    @patch("task_runner.docker_manager._get_compose_cmd", return_value=["docker", "compose"])
+    @patch("task_runner.docker_manager.subprocess.run")
     def test_up_failure_raises(self, mock_run, mock_compose, tmp_path):
         def side_effect(cmd, **kwargs):
             if "up" in cmd:
@@ -242,19 +242,19 @@ class TestRestartContainer:
 # run_claude_in_container
 # ---------------------------------------------------------------------------
 class TestRunClaudeInContainer:
-    @patch("src.docker_manager.subprocess.run")
+    @patch("task_runner.docker_manager.subprocess.run")
     def test_success_returns_stdout(self, mock_run):
         mock_run.return_value = MagicMock(returncode=0, stdout="PR created successfully")
         result = run_claude_in_container("test prompt")
         assert result == "PR created successfully"
 
-    @patch("src.docker_manager.subprocess.run")
+    @patch("task_runner.docker_manager.subprocess.run")
     def test_failure_raises_runtime_error(self, mock_run):
         mock_run.return_value = MagicMock(returncode=1, stderr="error msg", stdout="")
         with pytest.raises(RuntimeError, match="Claude Code 執行失敗"):
             run_claude_in_container("test prompt")
 
-    @patch("src.docker_manager.subprocess.run", side_effect=subprocess.TimeoutExpired(cmd="docker exec", timeout=1800))
+    @patch("task_runner.docker_manager.subprocess.run", side_effect=subprocess.TimeoutExpired(cmd="docker exec", timeout=1800))
     def test_timeout_raises(self, mock_run):
         with pytest.raises(RuntimeError, match="執行逾時"):
             run_claude_in_container("test prompt", timeout=1800)

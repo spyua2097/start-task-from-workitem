@@ -129,6 +129,7 @@ def ensure_docker_image(project_root: Path) -> None:
     result = subprocess.run(
         [*compose_cmd, "build"],
         cwd=str(project_root),
+        env={**os.environ, "HOME": str(Path.home())},
         capture_output=True, text=True, encoding="utf-8", timeout=600,
     )
     if result.returncode != 0:
@@ -161,6 +162,7 @@ def restart_container(
     compose_cmd = _get_compose_cmd()
     env = {
         **os.environ,
+        "HOME": str(Path.home()),  # Windows 相容：確保 HOME 有值供 docker-compose.yml 使用
         "SPECS_PATH": str(specs_path),
         "REPO_PATH": str(repo_path),
         "LOGS_PATH": str(logs_path),

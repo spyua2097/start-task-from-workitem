@@ -1,6 +1,6 @@
 """tests/test_models.py - TaskResult 單元測試"""
 
-from src.models import TaskResult
+from task_runner.models import TaskResult
 
 
 class TestTaskResultDefaults:

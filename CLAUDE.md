@@ -14,8 +14,11 @@
 # 安裝相依套件
 pip install -r requirements.txt
 
-# 執行 CLI
-python start_task.py <work-item-id> --repo <github-repo-url> [options]
+# 執行 CLI（僅準備 specs + clone repo）
+python run_task.py <work-item-id> --repo <github-repo-url> --skip-docker [options]
+
+# 執行 CLI（完整流程含 Docker + Claude Code）
+python run_task.py <work-item-id> --repo <github-repo-url> [options]
 
 # Docker 工作流程
 .\scripts\init-docker.ps1          # 首次設定：複製 skills repo、建置映像檔、啟動容器
@@ -32,18 +35,23 @@ python start_task.py <work-item-id> --repo <github-repo-url> [options]
 
 ## 架構
 
-**進入點：** `start_task.py` — CLI 參數解析與四步驟流程協調：
-1. 從 ADO 取得 Work Item
-2. 取得父層 Work Item（若有關聯）
-3. 產生 specs（markdown + 下載附件）至 `work-item-<id>/specs/`
-4. 複製 repo 至 `work-item-<id>/repo/` 並建立 `feature/<id>-<slug>` 分支
+**進入點：** `run_task.py` — 唯一 CLI 進入點，參數解析與七步驟流程協調：
+1. Preflight 檢查（Docker 可用性）
+2. 確保 skills repo 存在
+3. 從 ADO 取得 Work Item
+4. 產生 specs（markdown + 下載附件）至 `work-item-<id>/specs/`
+5. 複製 repo 至 `work-item-<id>/repo/` 並建立 `feature/<id>-<slug>` 分支
+6. 啟動 Docker 容器（`--skip-docker` 跳過此步驟及以下）
+7. 在容器內執行 Claude Code
 
-**`src/` 模組：**
-- `models.py` — 資料類別：`Config`、`WorkItem`、`Attachment`、`ParentInfo`
+**`task_runner/` 模組：**
+- `models.py` — 資料類別：`Config`、`WorkItem`、`Attachment`、`ParentInfo`、`TaskResult`
 - `ado_client.py` — `AzureDevOpsClient` 封裝 ADO REST API v7.0（work items、relations、attachments）
 - `git_client.py` — `clone_repo()` 與 `create_feature_branch()`，透過 subprocess 執行
 - `spec_generator.py` — `generate_work_item_info()` 從 Work Item 資料產生 `_work-item-info.md`
 - `utils.py` — `html_to_text()`（HTML→純文字，使用 HTMLParser）、`slugify()`（文字→分支安全 slug，支援 CJK）
+- `docker_manager.py` — Docker 容器管理（映像檔建置、容器啟動、Claude Code 執行）
+- `run_task_core.py` — 七步驟 pipeline 核心邏輯
 
 **Docker 環境（`Dockerfile` + `docker-compose.yml`）：**
 Docker 映像檔（基於 `node:22-bookworm`）包含 Java 17、Maven、Git、GitHub CLI 與 Claude Code CLI。設計用於在容器內執行 Claude Code，specs 與 repo 以 volume 掛載。`scripts/entrypoint.sh` 從 skills repo 連結 `.claude` 設定並檢查認證狀態。

@@ -3,8 +3,8 @@
 from pathlib import Path
 from unittest.mock import patch, MagicMock
 
-from src.models import Config, WorkItem, ParentInfo
-from src.run_task_core import run_task
+from task_runner.models import Config, WorkItem, ParentInfo
+from task_runner.run_task_core import run_task
 
 
 def _make_config(tmp_path: Path) -> Config:
@@ -34,17 +34,17 @@ def _make_work_item(wid: int = 100, title: str = "測試任務") -> WorkItem:
 
 # 所有要 mock 的路徑
 _PATCHES = {
-    "docker_check": "src.run_task_core.docker_manager.check_docker_available",
-    "docker_skills": "src.run_task_core.docker_manager.ensure_skills_repo",
-    "docker_image": "src.run_task_core.docker_manager.ensure_docker_image",
-    "docker_restart": "src.run_task_core.docker_manager.restart_container",
-    "docker_run": "src.run_task_core.docker_manager.run_claude_in_container",
-    "docker_pr": "src.run_task_core.docker_manager.extract_pr_url",
-    "ado_client": "src.run_task_core.AzureDevOpsClient",
-    "clone_repo": "src.run_task_core.clone_repo",
-    "create_branch": "src.run_task_core.create_feature_branch",
-    "gen_spec": "src.run_task_core.generate_work_item_info",
-    "slugify": "src.run_task_core.slugify",
+    "docker_check": "task_runner.run_task_core.docker_manager.check_docker_available",
+    "docker_skills": "task_runner.run_task_core.docker_manager.ensure_skills_repo",
+    "docker_image": "task_runner.run_task_core.docker_manager.ensure_docker_image",
+    "docker_restart": "task_runner.run_task_core.docker_manager.restart_container",
+    "docker_run": "task_runner.run_task_core.docker_manager.run_claude_in_container",
+    "docker_pr": "task_runner.run_task_core.docker_manager.extract_pr_url",
+    "ado_client": "task_runner.run_task_core.AzureDevOpsClient",
+    "clone_repo": "task_runner.run_task_core.clone_repo",
+    "create_branch": "task_runner.run_task_core.create_feature_branch",
+    "gen_spec": "task_runner.run_task_core.generate_work_item_info",
+    "slugify": "task_runner.run_task_core.slugify",
 }
 
 
