@@ -15,10 +15,10 @@ services:
       - ${SKILLS_PATH:-./skills-repo}:/workspace/skills:ro
 
       # 任務規格 (動態 mount，唯讀)
-      - ${SPECS_PATH:-./test-output1/work-item-114453/specs}:/workspace/specs:ro
+      - ${SPECS_PATH:-./work-item-114453/specs}:/workspace/specs:ro
 
       # 工作用 repo (可寫入)
-      - ${REPO_PATH:-./test-output1/work-item-114453/repo}:/workspace/repo:rw
+      - ${REPO_PATH:-./work-item-114453/repo}:/workspace/repo:rw
 
     environment:
       - WORK_ITEM_ID=${WORK_ITEM_ID:-}

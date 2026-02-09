@@ -1,4 +1,4 @@
-# run-task.ps1 - 執行任務腳本
+﻿# run-task.ps1 - 執行任務腳本
 param(
     [Parameter(Mandatory=$true)]
     [string]$WorkItemId,
@@ -22,7 +22,7 @@ Write-Host "=== 準備任務環境 ===" -ForegroundColor Cyan
 python start_task.py $WorkItemId --repo $Repo
 
 # 3. 設定 mount 路徑
-$taskDir = ".\test-output1\work-item-$WorkItemId"
+$taskDir = ".\work-item-$WorkItemId"
 $env:SPECS_PATH = "$taskDir\specs"
 $env:REPO_PATH = "$taskDir\repo"
 $env:SKILLS_PATH = ".\skills-repo"
