@@ -31,5 +31,16 @@ else
     echo "⚠ GH_TOKEN not set. GitHub operations may fail."
 fi
 
+# 設定 Git 使用者（commit 必要）
+git config --global user.name "Claude Code"
+git config --global user.email "claude-code@noreply.github.com"
+echo "✓ Git user configured (Claude Code)"
+
+# 設定 gh 為 git credential helper（push 必要）
+if [ -n "$GH_TOKEN" ]; then
+    gh auth setup-git
+    echo "✓ gh auth setup-git completed"
+fi
+
 # 執行傳入的命令
 exec "$@"

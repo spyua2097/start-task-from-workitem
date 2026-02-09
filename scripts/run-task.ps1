@@ -6,7 +6,7 @@ param(
     [Parameter(Mandatory=$true)]
     [string]$Repo,
 
-    [string]$Prompt = "請根據 /workspace/specs 中的規格，在 /workspace/repo 中實作程式碼。參考 /workspace/skills 中的範例。"
+    [string]$Prompt = "請讀取 /workspace/specs 中的 Taskfile（檔名以 TASK- 開頭的 .md 檔），依照其中「具體執行步驟」章節的指示，在 /workspace/repo 中完成所有工作。可參考 /workspace/skills 中的範例。"
 )
 
 $ErrorActionPreference = "Stop"
@@ -25,8 +25,12 @@ python start_task.py $WorkItemId --repo $Repo
 $taskDir = ".\work-item-$WorkItemId"
 $env:SPECS_PATH = "$taskDir\specs"
 $env:REPO_PATH = "$taskDir\repo"
+$env:LOGS_PATH = "$taskDir\logs"
 $env:SKILLS_PATH = ".\skills-repo"
 $env:WORK_ITEM_ID = $WorkItemId
+
+# 確保 logs 目錄存在（Docker bind mount 需要 host 目錄先存在）
+New-Item -ItemType Directory -Force -Path "$taskDir\logs" | Out-Null
 
 # 4. 重新啟動 container 以套用新的 mount
 Write-Host "=== 重新載入 Docker volumes ===" -ForegroundColor Cyan
@@ -35,6 +39,6 @@ docker-compose up -d
 
 # 5. 執行 Claude Code (非互動模式)
 Write-Host "=== 執行 Claude Code ===" -ForegroundColor Cyan
-docker exec claude-worker claude --print "$Prompt"
+docker exec claude-worker claude --print --dangerously-skip-permissions "$Prompt"
 
 Write-Host "=== 任務完成 ===" -ForegroundColor Green

@@ -20,6 +20,9 @@ services:
       # 工作用 repo (可寫入)
       - ${REPO_PATH:-./work-item-114453/repo}:/workspace/repo:rw
 
+      # Claude Code 執行紀錄（可寫入）
+      - ${LOGS_PATH:-./work-item-114453/logs}:/home/coder/.claude/projects:rw
+
     environment:
       - WORK_ITEM_ID=${WORK_ITEM_ID:-}
       - GH_TOKEN=${GH_TOKEN:-}
