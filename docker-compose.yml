@@ -11,7 +11,7 @@ services:
     tty: true
     volumes:
       # 掛載 host 的 Claude Code OAuth 憑證（唯讀）
-      - ${HOME}/.claude/.credentials.json:/home/coder/.claude/.credentials.json:ro
+      - ${CLAUDE_CREDENTIALS_PATH}:/home/coder/.claude/.credentials.json:ro
 
       # Skills repo (唯讀)
       - ${SKILLS_PATH:-./skills-repo}:/workspace/skills:ro

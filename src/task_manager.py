@@ -25,6 +25,7 @@ class TaskManager:
     def __init__(self, base_dir: Path, ado_client: Optional[AzureDevOpsClient] = None):
         self.base_dir = base_dir
         self.ado_client = ado_client
+        self._running_tasks: set[int] = set()
         self._running_processes: dict[int, subprocess.Popen] = {}
 
     # ------------------------------------------------------------------
@@ -186,12 +187,12 @@ class TaskManager:
 
     def dispatch_task(self, work_item_id: int, repo_url: str, options: dict | None = None) -> dict:
         """背景執行 start_task.py + docker exec。"""
-        if work_item_id in self._running_processes:
-            proc = self._running_processes[work_item_id]
-            if proc.poll() is None:
-                return {"ok": False, "error": "任務正在執行中"}
+        # 檢查是否已有執行中的任務（涵蓋整個 dispatch 生命週期）
+        if work_item_id in self._running_tasks:
+            return {"ok": False, "error": "任務正在執行中"}
 
         options = options or {}
+        self._running_tasks.add(work_item_id)
 
         def _run():
             task_dir = self.base_dir / f"work-item-{work_item_id}"
@@ -300,6 +301,7 @@ class TaskManager:
                 self._dispatch_log(work_item_id, f"EXCEPTION: {e}")
                 logger.exception(f"[Task #{work_item_id}] dispatch 失敗")
             finally:
+                self._running_tasks.discard(work_item_id)
                 if log_fh and not log_fh.closed:
                     log_fh.close()
 
@@ -318,6 +320,7 @@ class TaskManager:
                 "[System.State], [System.AssignedTo], [System.IterationPath] "
                 "FROM workitems WHERE [System.WorkItemType] IN ('User Story', 'Task', 'Bug') "
                 "AND [System.State] <> 'Closed' AND [System.State] <> 'Removed' "
+                f"AND [System.AreaPath] UNDER '{self.ado_client.project}' "
             )
             if iteration:
                 wiql += f"AND [System.IterationPath] UNDER '{iteration}' "
@@ -327,13 +330,13 @@ class TaskManager:
             resp = self.ado_client._session.post(
                 url,
                 json={"query": wiql},
-                params={"api-version": "7.0", "$top": "50"},
+                params={"api-version": "7.0", "$top": "200"},
             )
             if resp.status_code != 200:
                 return []
 
             data = resp.json()
-            work_item_ids = [wi["id"] for wi in data.get("workItems", [])[:50]]
+            work_item_ids = [wi["id"] for wi in data.get("workItems", [])[:200]]
             if not work_item_ids:
                 return []
 
@@ -409,7 +412,10 @@ class TaskManager:
 
     def _infer_status(self, work_item_id: int, task_dir: Path) -> str:
         """推斷任務狀態。"""
-        # 正在執行的 process
+        # 正在執行的任務（涵蓋 dispatch 全流程）
+        if work_item_id in self._running_tasks:
+            return "running"
+        # 正在執行的 process（向後相容）
         if work_item_id in self._running_processes:
             proc = self._running_processes[work_item_id]
             if proc.poll() is None:
