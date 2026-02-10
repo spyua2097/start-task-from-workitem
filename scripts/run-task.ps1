@@ -41,7 +41,9 @@ docker-compose up -d
 Write-Host "=== 執行 Claude Code ===" -ForegroundColor Cyan
 $logFile = "$taskDir\logs\session-$(Get-Date -Format 'yyyyMMdd-HHmmss').jsonl"
 
-docker exec claude-worker claude --print --verbose --output-format stream-json --dangerously-skip-permissions "$Prompt" | Tee-Object -FilePath $logFile
+# 確保 Tee-Object 使用 UTF-8 編碼（避免 UTF-16 LE）
+$PSDefaultParameterValues['Tee-Object:Encoding'] = 'utf8'
+docker exec claude-worker claude --print --verbose --output-format stream-json --dangerously-skip-permissions "$Prompt" | Tee-Object -FilePath $logFile -Encoding utf8
 
 Write-Host "=== 任務完成 ===" -ForegroundColor Green
 Write-Host "Session log: $logFile" -ForegroundColor Yellow
