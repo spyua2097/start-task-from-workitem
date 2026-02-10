@@ -37,8 +37,15 @@ Write-Host "=== 重新載入 Docker volumes ===" -ForegroundColor Cyan
 docker-compose down
 docker-compose up -d
 
-# 5. 執行 Claude Code (非互動模式)
+# 5. 執行 Claude Code (非互動模式，stream-json 輸出)
 Write-Host "=== 執行 Claude Code ===" -ForegroundColor Cyan
-docker exec claude-worker claude --print --dangerously-skip-permissions "$Prompt"
+$logFile = "$taskDir\logs\session-$(Get-Date -Format 'yyyyMMdd-HHmmss').jsonl"
+
+docker exec claude-worker claude --print --verbose --output-format stream-json --dangerously-skip-permissions "$Prompt" | Tee-Object -FilePath $logFile
 
 Write-Host "=== 任務完成 ===" -ForegroundColor Green
+Write-Host "Session log: $logFile" -ForegroundColor Yellow
+
+# 6. 格式化 Session Log
+Write-Host "=== 格式化 Session Log ===" -ForegroundColor Cyan
+python scripts/format-session-log.py $logFile
