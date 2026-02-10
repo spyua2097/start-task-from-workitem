@@ -8,6 +8,7 @@ from .models import Config, WorkItem, Attachment, ParentInfo
 from .ado_client import AzureDevOpsClient
 from .git_client import clone_repo, create_feature_branch
 from .spec_generator import generate_work_item_info
+from .task_manager import TaskManager
 from .utils import html_to_text, slugify
 
 __all__ = [
@@ -23,6 +24,8 @@ __all__ = [
     "create_feature_branch",
     # Spec Generator
     "generate_work_item_info",
+    # Task Manager
+    "TaskManager",
     # Utils
     "html_to_text",
     "slugify",

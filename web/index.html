@@ -1,0 +1,1301 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Agentic DevOps Platform</title>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Noto+Sans+TC:wght@300;400;500;700;900&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg-root: #0a0e1a;
+  --bg-panel: #111827;
+  --bg-card: #1a2235;
+  --bg-elevated: #1f2b42;
+  --bg-hover: #253350;
+  --border: #2a3a55;
+  --border-focus: #4a7cff;
+  --text-primary: #e8ecf4;
+  --text-secondary: #8899b4;
+  --text-muted: #5a6a82;
+  --accent-blue: #4a7cff;
+  --accent-cyan: #22d3ee;
+  --accent-green: #34d399;
+  --accent-amber: #fbbf24;
+  --accent-red: #f87171;
+  --accent-purple: #a78bfa;
+  --glow-blue: rgba(74,124,255,0.15);
+  --glow-green: rgba(52,211,153,0.15);
+  --glow-amber: rgba(251,191,36,0.15);
+  --glow-red: rgba(248,113,113,0.15);
+  --font-sans: 'Noto Sans TC', sans-serif;
+  --font-mono: 'JetBrains Mono', monospace;
+}
+
+* { margin:0; padding:0; box-sizing:border-box; }
+
+body {
+  background: var(--bg-root);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* === TOPBAR === */
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 24px;
+  height: 56px;
+  background: var(--bg-panel);
+  border-bottom: 1px solid var(--border);
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+
+.topbar-logo {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.topbar-logo .logo-icon {
+  width: 32px;
+  height: 32px;
+  background: linear-gradient(135deg, var(--accent-blue), var(--accent-cyan));
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 16px;
+  font-weight: 700;
+  color: #fff;
+  font-family: var(--font-mono);
+}
+
+.topbar-logo .logo-text {
+  font-weight: 700;
+  font-size: 15px;
+  letter-spacing: -0.3px;
+}
+
+.topbar-logo .logo-text span {
+  color: var(--text-muted);
+  font-weight: 400;
+  margin-left: 8px;
+  font-size: 12px;
+}
+
+.topbar-right {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.topbar-env {
+  padding: 4px 12px;
+  border-radius: 20px;
+  font-size: 11px;
+  font-weight: 600;
+  font-family: var(--font-mono);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.topbar-env.online {
+  background: rgba(52,211,153,0.12);
+  color: var(--accent-green);
+  border: 1px solid rgba(52,211,153,0.2);
+}
+
+.topbar-env.offline {
+  background: rgba(248,113,113,0.12);
+  color: var(--accent-red);
+  border: 1px solid rgba(248,113,113,0.2);
+}
+
+.topbar-user {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--bg-elevated);
+  border: 2px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-secondary);
+  cursor: pointer;
+}
+
+/* === LAYOUT === */
+.layout {
+  display: grid;
+  grid-template-columns: 220px 1fr 380px;
+  min-height: calc(100vh - 56px);
+}
+
+/* === SIDEBAR === */
+.sidebar {
+  background: var(--bg-panel);
+  border-right: 1px solid var(--border);
+  padding: 16px 0;
+}
+
+.sidebar-section {
+  padding: 0 16px;
+  margin-bottom: 24px;
+}
+
+.sidebar-section-title {
+  font-size: 10px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  color: var(--text-muted);
+  margin-bottom: 8px;
+  padding: 0 8px;
+}
+
+.sidebar-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 12px;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 0.15s;
+  font-size: 13px;
+  color: var(--text-secondary);
+  margin-bottom: 2px;
+}
+
+.sidebar-item:hover { background: var(--bg-hover); color: var(--text-primary); }
+.sidebar-item.active { background: var(--glow-blue); color: var(--accent-blue); font-weight: 500; }
+.sidebar-item .icon { font-size: 16px; width: 20px; text-align: center; }
+
+.sidebar-stats {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  padding: 0 16px;
+  margin-top: 16px;
+}
+
+.stat-mini {
+  background: var(--bg-card);
+  border-radius: 8px;
+  padding: 10px;
+  text-align: center;
+}
+
+.stat-mini .val {
+  font-size: 20px;
+  font-weight: 700;
+  font-family: var(--font-mono);
+  line-height: 1;
+}
+
+.stat-mini .label {
+  font-size: 10px;
+  color: var(--text-muted);
+  margin-top: 4px;
+}
+
+/* === MAIN CONTENT === */
+.main {
+  padding: 24px;
+  overflow-y: auto;
+  max-height: calc(100vh - 56px);
+}
+
+.main-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 24px;
+}
+
+.main-title {
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: -0.3px;
+}
+
+.main-title small {
+  font-weight: 400;
+  color: var(--text-muted);
+  font-size: 13px;
+  margin-left: 8px;
+}
+
+.btn-primary {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 20px;
+  background: var(--accent-blue);
+  color: #fff;
+  border: none;
+  border-radius: 10px;
+  font-size: 13px;
+  font-weight: 600;
+  font-family: var(--font-sans);
+  cursor: pointer;
+  transition: all 0.2s;
+  box-shadow: 0 4px 16px rgba(74,124,255,0.3);
+}
+
+.btn-primary:hover {
+  background: #5b8aff;
+  transform: translateY(-1px);
+  box-shadow: 0 6px 24px rgba(74,124,255,0.4);
+}
+
+.btn-primary:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.btn-secondary {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 14px;
+  background: var(--bg-elevated);
+  color: var(--text-secondary);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  font-size: 12px;
+  font-family: var(--font-sans);
+  cursor: pointer;
+  transition: all 0.15s;
+}
+
+.btn-secondary:hover { background: var(--bg-hover); color: var(--text-primary); }
+
+/* === STORY CARDS === */
+.story-grid {
+  display: grid;
+  gap: 12px;
+}
+
+.story-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 16px;
+  cursor: pointer;
+  transition: all 0.2s;
+  position: relative;
+  overflow: hidden;
+}
+
+.story-card::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 3px;
+  border-radius: 3px 0 0 3px;
+}
+
+.story-card.idle::before { background: var(--text-muted); }
+.story-card.queued::before { background: var(--accent-amber); }
+.story-card.running::before { background: var(--accent-blue); }
+.story-card.done::before { background: var(--accent-green); }
+
+.story-card:hover {
+  border-color: var(--border-focus);
+  transform: translateY(-2px);
+  box-shadow: 0 8px 32px rgba(0,0,0,0.3);
+}
+
+.story-card.selected {
+  border-color: var(--accent-blue);
+  box-shadow: 0 0 0 1px var(--accent-blue), 0 8px 32px rgba(74,124,255,0.15);
+}
+
+.story-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 8px;
+}
+
+.story-id {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--accent-cyan);
+}
+
+.story-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 10px;
+  border-radius: 20px;
+  font-size: 11px;
+  font-weight: 600;
+  font-family: var(--font-mono);
+}
+
+.story-status.idle { background: rgba(90,106,130,0.15); color: var(--text-muted); }
+.story-status.queued { background: var(--glow-amber); color: var(--accent-amber); }
+.story-status.running { background: var(--glow-blue); color: var(--accent-blue); }
+.story-status.done { background: var(--glow-green); color: var(--accent-green); }
+
+.story-status .pulse {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.story-status.running .pulse {
+  animation: pulse 1.5s ease-in-out infinite;
+}
+
+@keyframes pulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.4; transform: scale(1.4); }
+}
+
+.story-title {
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.4;
+  margin-bottom: 6px;
+}
+
+.story-meta {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 11px;
+  color: var(--text-muted);
+  flex-wrap: wrap;
+}
+
+.story-meta .tag {
+  padding: 2px 8px;
+  border-radius: 4px;
+  background: var(--bg-elevated);
+  font-family: var(--font-mono);
+  font-size: 10px;
+}
+
+.story-progress {
+  margin-top: 10px;
+  height: 3px;
+  background: var(--bg-elevated);
+  border-radius: 3px;
+  overflow: hidden;
+}
+
+.story-progress .bar {
+  height: 100%;
+  border-radius: 3px;
+  transition: width 0.8s ease;
+}
+
+.story-progress .bar.running {
+  background: linear-gradient(90deg, var(--accent-blue), var(--accent-cyan));
+  animation: progressShimmer 2s ease infinite;
+}
+
+.story-progress .bar.done { background: var(--accent-green); }
+
+@keyframes progressShimmer {
+  0% { opacity: 0.7; }
+  50% { opacity: 1; }
+  100% { opacity: 0.7; }
+}
+
+/* === RIGHT PANEL === */
+.right-panel {
+  background: var(--bg-panel);
+  border-left: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  max-height: calc(100vh - 56px);
+}
+
+.panel-tabs {
+  display: flex;
+  border-bottom: 1px solid var(--border);
+  padding: 0 16px;
+}
+
+.panel-tab {
+  padding: 12px 16px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-muted);
+  cursor: pointer;
+  border-bottom: 2px solid transparent;
+  transition: all 0.15s;
+  background: none;
+  border-top: none;
+  border-left: none;
+  border-right: none;
+  font-family: var(--font-sans);
+}
+
+.panel-tab:hover { color: var(--text-secondary); }
+.panel-tab.active { color: var(--accent-blue); border-bottom-color: var(--accent-blue); }
+
+.panel-content {
+  flex: 1;
+  overflow-y: auto;
+  padding: 16px;
+}
+
+/* === PIPELINE VIEW === */
+.pipeline-steps {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin-bottom: 20px;
+}
+
+.pipe-step {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: var(--bg-card);
+  font-size: 13px;
+  position: relative;
+  transition: all 0.3s;
+}
+
+.pipe-step.active, .pipe-step.running {
+  background: var(--glow-blue);
+  border: 1px solid rgba(74,124,255,0.2);
+}
+
+.pipe-step.done {
+  opacity: 0.7;
+}
+
+.pipe-icon {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+  flex-shrink: 0;
+  background: var(--bg-elevated);
+  border: 1.5px solid var(--border);
+}
+
+.pipe-step.done .pipe-icon { background: var(--glow-green); border-color: var(--accent-green); }
+.pipe-step.active .pipe-icon, .pipe-step.running .pipe-icon { background: var(--glow-blue); border-color: var(--accent-blue); animation: pulse 1.5s ease-in-out infinite; }
+.pipe-step.waiting .pipe-icon, .pipe-step.pending .pipe-icon { opacity: 0.4; }
+
+.pipe-info { flex: 1; }
+.pipe-info .name { font-weight: 600; font-size: 12px; }
+.pipe-info .desc { font-size: 11px; color: var(--text-muted); }
+
+.pipe-duration {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--text-muted);
+}
+
+/* === CONTAINER INFO === */
+.container-info {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 12px;
+  margin-bottom: 12px;
+}
+
+.container-info .row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 4px 0;
+  font-size: 12px;
+}
+
+.container-info .row .k { color: var(--text-muted); }
+.container-info .row .v { font-family: var(--font-mono); font-size: 11px; color: var(--text-secondary); }
+
+/* === SECURITY BADGES === */
+.security-bar {
+  display: flex;
+  gap: 8px;
+  margin: 12px 0;
+  flex-wrap: wrap;
+}
+
+.sec-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 10px;
+  border-radius: 6px;
+  font-size: 10px;
+  font-weight: 600;
+  font-family: var(--font-mono);
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  color: var(--text-muted);
+}
+
+.sec-badge.ok { border-color: rgba(52,211,153,0.3); color: var(--accent-green); }
+
+/* === TERMINAL === */
+.terminal {
+  background: #0d1117;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  overflow: hidden;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.terminal-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  background: #161b22;
+  border-bottom: 1px solid var(--border);
+}
+
+.terminal-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}
+
+.terminal-bar .title {
+  flex: 1;
+  text-align: center;
+  font-size: 11px;
+  color: var(--text-muted);
+}
+
+.terminal-body {
+  padding: 12px;
+  max-height: 350px;
+  overflow-y: auto;
+  color: var(--text-secondary);
+}
+
+.terminal-body .line {
+  white-space: pre-wrap;
+  word-break: break-all;
+}
+
+.terminal-body .line.system { color: var(--accent-amber); }
+.terminal-body .line.tool-use { color: var(--accent-cyan); }
+.terminal-body .line.assistant-text { color: var(--accent-purple); }
+.terminal-body .line.result { color: var(--accent-green); font-weight: 600; }
+
+.terminal-body .cursor-blink::after {
+  content: '\u258B';
+  animation: blink 1s step-end infinite;
+  color: var(--accent-green);
+}
+
+@keyframes blink {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0; }
+}
+
+/* === FILE CHANGES === */
+.file-list-wrap { margin-top: 12px; }
+
+.file-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 10px;
+  border-radius: 6px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  margin-bottom: 4px;
+  background: var(--bg-card);
+}
+
+.file-badge {
+  padding: 1px 6px;
+  border-radius: 4px;
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.file-badge.M { background: rgba(251,191,36,0.15); color: var(--accent-amber); }
+.file-badge.A { background: rgba(52,211,153,0.15); color: var(--accent-green); }
+.file-badge.D { background: rgba(248,113,113,0.15); color: var(--accent-red); }
+
+.file-name { color: var(--text-secondary); flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.file-stats { color: var(--text-muted); font-size: 11px; white-space: nowrap; }
+.file-stats .plus { color: var(--accent-green); }
+
+/* === MODAL === */
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.7);
+  backdrop-filter: blur(4px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 200;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.25s;
+}
+
+.modal-overlay.show { opacity: 1; pointer-events: auto; }
+
+.modal {
+  background: var(--bg-panel);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  width: 520px;
+  max-height: 80vh;
+  overflow-y: auto;
+  transform: translateY(20px) scale(0.97);
+  transition: transform 0.25s;
+  box-shadow: 0 24px 80px rgba(0,0,0,0.5);
+}
+
+.modal-overlay.show .modal { transform: translateY(0) scale(1); }
+
+.modal-header {
+  padding: 20px 24px;
+  border-bottom: 1px solid var(--border);
+}
+
+.modal-header h2 {
+  font-size: 17px;
+  font-weight: 700;
+  margin-bottom: 4px;
+}
+
+.modal-header p {
+  font-size: 13px;
+  color: var(--text-muted);
+}
+
+.modal-body { padding: 20px 24px; }
+
+.form-group {
+  margin-bottom: 16px;
+}
+
+.form-label {
+  display: block;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-secondary);
+  margin-bottom: 6px;
+}
+
+.form-select, .form-input {
+  width: 100%;
+  padding: 10px 12px;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  color: var(--text-primary);
+  font-size: 13px;
+  font-family: var(--font-sans);
+  outline: none;
+  transition: border-color 0.15s;
+}
+
+.form-select:focus, .form-input:focus {
+  border-color: var(--accent-blue);
+}
+
+.form-select option { background: var(--bg-panel); }
+
+.modal-footer {
+  padding: 16px 24px;
+  border-top: 1px solid var(--border);
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+}
+
+/* === EMPTY STATE === */
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 48px 24px;
+  text-align: center;
+}
+
+.empty-state .icon { font-size: 48px; margin-bottom: 16px; opacity: 0.3; }
+.empty-state .msg { font-size: 14px; color: var(--text-muted); }
+
+/* === SCROLLBAR === */
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: var(--text-muted); }
+
+/* === ANIMATIONS === */
+@keyframes slideUp {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.anim-in { animation: slideUp 0.4s ease both; }
+.anim-delay-1 { animation-delay: 0.05s; }
+.anim-delay-2 { animation-delay: 0.1s; }
+.anim-delay-3 { animation-delay: 0.15s; }
+.anim-delay-4 { animation-delay: 0.2s; }
+.anim-delay-5 { animation-delay: 0.25s; }
+
+/* === RESPONSIVE === */
+@media (max-width: 1100px) {
+  .layout { grid-template-columns: 1fr 380px; }
+  .sidebar { display: none; }
+}
+@media (max-width: 768px) {
+  .layout { grid-template-columns: 1fr; }
+  .right-panel { display: none; }
+}
+</style>
+</head>
+<body>
+
+<!-- TOPBAR -->
+<div class="topbar">
+  <div class="topbar-logo">
+    <div class="logo-icon">A</div>
+    <div class="logo-text">Agentic DevOps<span>Platform</span></div>
+  </div>
+  <div class="topbar-right">
+    <div class="topbar-env offline" id="connBadge">OFFLINE</div>
+    <div class="topbar-user">U</div>
+  </div>
+</div>
+
+<!-- LAYOUT -->
+<div class="layout">
+
+  <!-- SIDEBAR -->
+  <div class="sidebar">
+    <div class="sidebar-section">
+      <div class="sidebar-section-title">工作流程</div>
+      <div class="sidebar-item active" onclick="switchView('stories', this)">
+        <span class="icon">&#128203;</span> Story 佇列
+      </div>
+      <div class="sidebar-item" onclick="switchView('containers', this)">
+        <span class="icon">&#128051;</span> 容器狀態
+      </div>
+    </div>
+    <div class="sidebar-section">
+      <div class="sidebar-section-title">管理</div>
+      <div class="sidebar-item" onclick="switchView('skills', this)">
+        <span class="icon">&#128214;</span> Skill 規則庫
+      </div>
+      <div class="sidebar-item" onclick="switchView('kpi', this)">
+        <span class="icon">&#128200;</span> KPI 儀表板
+      </div>
+    </div>
+    <div class="sidebar-section">
+      <div class="sidebar-section-title">任務統計</div>
+      <div class="sidebar-stats">
+        <div class="stat-mini">
+          <div class="val" style="color:var(--accent-green)" id="stat-done">0</div>
+          <div class="label">完成</div>
+        </div>
+        <div class="stat-mini">
+          <div class="val" style="color:var(--accent-blue)" id="stat-running">0</div>
+          <div class="label">執行中</div>
+        </div>
+        <div class="stat-mini">
+          <div class="val" style="color:var(--accent-amber)" id="stat-queued">0</div>
+          <div class="label">佇列中</div>
+        </div>
+        <div class="stat-mini">
+          <div class="val" style="color:var(--text-muted)" id="stat-idle">0</div>
+          <div class="label">待指派</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MAIN -->
+  <div class="main" id="mainContent">
+    <div class="main-header">
+      <div class="main-title">Story 佇列</div>
+      <button class="btn-primary" onclick="openModal()">&#9889; 新增 Agentic 任務</button>
+    </div>
+    <div class="story-grid" id="storyGrid">
+      <div class="empty-state">
+        <div class="icon">&#128736;</div>
+        <div class="msg">載入中...</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- RIGHT PANEL -->
+  <div class="right-panel">
+    <div class="panel-tabs">
+      <button class="panel-tab active" data-tab="pipeline" onclick="switchTab('pipeline', this)">Pipeline</button>
+      <button class="panel-tab" data-tab="terminal" onclick="switchTab('terminal', this)">Terminal</button>
+      <button class="panel-tab" data-tab="files" onclick="switchTab('files', this)">檔案變更</button>
+    </div>
+    <div class="panel-content" id="panelContent">
+      <div class="empty-state">
+        <div class="icon">&#128072;</div>
+        <div class="msg">選擇一個 Story 查看執行詳情</div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- MODAL -->
+<div class="modal-overlay" id="modalOverlay" onclick="closeModal(event)">
+  <div class="modal" onclick="event.stopPropagation()">
+    <div class="modal-header">
+      <h2>&#9889; 新增 Agentic 任務</h2>
+      <p>從 Azure DevOps 匯入 Story，指派給 AI Agent 執行</p>
+    </div>
+    <div class="modal-body">
+      <div class="form-group">
+        <label class="form-label">Azure DevOps Story</label>
+        <select class="form-select" id="modalStorySelect">
+          <option value="">-- 選擇 Story --</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Work Item ID（手動輸入）</label>
+        <input class="form-input" type="number" id="modalWorkItemId" placeholder="例如: 12345">
+      </div>
+      <div class="form-group">
+        <label class="form-label">GitHub Repo URL</label>
+        <input class="form-input" type="text" id="modalRepoUrl" placeholder="https://github.com/org/repo">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Prompt（可選）</label>
+        <textarea class="form-input" id="modalPrompt" rows="3" placeholder="自訂提示語..." style="resize:vertical"></textarea>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-secondary" onclick="closeModal()">取消</button>
+      <button class="btn-primary" id="btnDispatch" onclick="dispatchTask()">&#128640; 派發任務</button>
+    </div>
+  </div>
+</div>
+
+
+<script>
+(function() {
+  'use strict';
+
+  // ========== STATE ==========
+  let tasks = [];
+  let selectedTaskId = null;
+  let currentTab = 'pipeline';
+  let pollTimer = null;
+
+  // ========== API ==========
+
+  async function api(url, options) {
+    try {
+      const resp = await fetch(url, options);
+      if (!resp.ok) {
+        const err = await resp.json().catch(() => ({}));
+        throw new Error(err.error || 'HTTP ' + resp.status);
+      }
+      setConnected(true);
+      return resp.json();
+    } catch (e) {
+      if (e.message === 'Failed to fetch' || e.name === 'TypeError') {
+        setConnected(false);
+      }
+      throw e;
+    }
+  }
+
+  function setConnected(ok) {
+    const badge = document.getElementById('connBadge');
+    if (ok) {
+      badge.textContent = 'CONNECTED';
+      badge.className = 'topbar-env online';
+    } else {
+      badge.textContent = 'OFFLINE';
+      badge.className = 'topbar-env offline';
+    }
+  }
+
+  // ========== LOAD DATA ==========
+
+  async function loadTasks() {
+    try {
+      tasks = await api('/api/tasks');
+      renderStories();
+      updateStats();
+      // If a task is selected and it's running, refresh the panel
+      if (selectedTaskId != null) {
+        const t = tasks.find(t => t.id === selectedTaskId);
+        if (t && t.status === 'running') {
+          renderPanel();
+        }
+      }
+    } catch (e) {
+      console.error('loadTasks failed:', e);
+    }
+  }
+
+  function updateStats() {
+    const counts = { done: 0, running: 0, queued: 0, idle: 0 };
+    tasks.forEach(t => {
+      if (counts[t.status] !== undefined) counts[t.status]++;
+    });
+    document.getElementById('stat-done').textContent = counts.done;
+    document.getElementById('stat-running').textContent = counts.running;
+    document.getElementById('stat-queued').textContent = counts.queued;
+    document.getElementById('stat-idle').textContent = counts.idle;
+  }
+
+  // ========== RENDER STORIES ==========
+
+  function getStatusLabel(s) {
+    const map = { idle: '待指派', queued: '佇列中', running: '執行中', done: '已完成' };
+    return map[s] || s;
+  }
+
+  function renderStories() {
+    const grid = document.getElementById('storyGrid');
+
+    if (tasks.length === 0) {
+      grid.innerHTML = '<div class="empty-state"><div class="icon">&#128736;</div><div class="msg">尚無任務。點擊「新增 Agentic 任務」開始使用。</div></div>';
+      return;
+    }
+
+    grid.innerHTML = tasks.map((t, i) => {
+      const isSelected = selectedTaskId === t.id;
+      return '<div class="story-card ' + t.status + (isSelected ? ' selected' : '') + ' anim-in anim-delay-' + Math.min(i + 1, 5) + '"'
+        + ' onclick="window._selectTask(' + t.id + ')">'
+        + '<div class="story-top">'
+        + '<span class="story-id">#' + t.id + '</span>'
+        + '<span class="story-status ' + t.status + '"><span class="pulse"></span>' + getStatusLabel(t.status) + '</span>'
+        + '</div>'
+        + '<div class="story-title">' + esc(t.title || '(untitled)') + '</div>'
+        + '<div class="story-meta">'
+        + (t.cost_usd > 0 ? '<span>$ ' + t.cost_usd.toFixed(4) + '</span>' : '')
+        + (t.duration_s > 0 ? '<span>&#9201; ' + formatDuration(t.duration_s) + '</span>' : '')
+        + (t.has_specs ? '<span class="tag">Specs</span>' : '')
+        + (t.has_repo ? '<span class="tag">Repo</span>' : '')
+        + '</div>'
+        + (t.status === 'running' || t.status === 'done' ?
+            '<div class="story-progress"><div class="bar ' + t.status + '" style="width:' + (t.status === 'done' ? 100 : 50) + '%"></div></div>' : '')
+        + '</div>';
+    }).join('');
+  }
+
+  // ========== TASK SELECTION & PANEL ==========
+
+  window._selectTask = function(id) {
+    selectedTaskId = id;
+    renderStories();
+    renderPanel();
+  };
+
+  function renderPanel() {
+    if (selectedTaskId == null) {
+      document.getElementById('panelContent').innerHTML =
+        '<div class="empty-state"><div class="icon">&#128072;</div><div class="msg">選擇一個 Story 查看執行詳情</div></div>';
+      return;
+    }
+    if (currentTab === 'pipeline') loadPipeline();
+    else if (currentTab === 'terminal') loadTerminal();
+    else if (currentTab === 'files') loadFiles();
+  }
+
+  // --- Pipeline tab ---
+  async function loadPipeline() {
+    const panel = document.getElementById('panelContent');
+    const task = tasks.find(t => t.id === selectedTaskId);
+    if (!task) return;
+
+    try {
+      const steps = await api('/api/tasks/' + selectedTaskId + '/pipeline');
+
+      // Container info
+      let html = '<div class="container-info anim-in">'
+        + '<div class="row"><span class="k">Story</span><span class="v">#' + task.id + '</span></div>'
+        + '<div class="row"><span class="k">狀態</span><span class="v">' + getStatusLabel(task.status) + '</span></div>'
+        + (task.cost_usd > 0 ? '<div class="row"><span class="k">Cost</span><span class="v">$' + task.cost_usd.toFixed(4) + '</span></div>' : '')
+        + (task.duration_s > 0 ? '<div class="row"><span class="k">耗時</span><span class="v">' + formatDuration(task.duration_s) + '</span></div>' : '')
+        + '</div>';
+
+      // Security badges
+      if (task.status !== 'idle') {
+        html += '<div class="security-bar anim-in anim-delay-1">'
+          + '<span class="sec-badge ok">&#128274; Container Isolation</span>'
+          + '<span class="sec-badge ok">&#128051; Docker</span>'
+          + '<span class="sec-badge ok">&#128221; Audit Log</span>'
+          + '</div>';
+      }
+
+      // Pipeline steps
+      html += '<div class="pipeline-steps">';
+      steps.forEach(function(step, i) {
+        var icon = step.status === 'done' ? '&#10003;'
+                 : step.status === 'running' ? '&#9889;'
+                 : '&#183;';
+        var stepClass = step.status === 'running' ? 'active' : step.status;
+        var desc = step.status === 'done' ? '完成'
+                 : step.status === 'running' ? '執行中...'
+                 : '等待中...';
+        html += '<div class="pipe-step ' + stepClass + ' anim-in anim-delay-' + Math.min(i + 1, 5) + '">'
+          + '<div class="pipe-icon">' + icon + '</div>'
+          + '<div class="pipe-info"><div class="name">' + esc(step.name) + '</div><div class="desc">' + desc + '</div></div>'
+          + '</div>';
+      });
+      html += '</div>';
+
+      panel.innerHTML = html;
+    } catch (e) {
+      panel.innerHTML = '<div class="empty-state"><div class="msg">無法載入 Pipeline 資料</div></div>';
+    }
+  }
+
+  // --- Terminal tab ---
+  async function loadTerminal() {
+    const panel = document.getElementById('panelContent');
+    const task = tasks.find(t => t.id === selectedTaskId);
+    if (!task) return;
+
+    try {
+      const logs = await api('/api/tasks/' + selectedTaskId + '/logs');
+
+      if (logs.length === 0) {
+        panel.innerHTML = '<div class="empty-state"><div class="icon">&#128250;</div><div class="msg">尚無 Terminal 輸出</div></div>';
+        return;
+      }
+
+      let lines = '';
+      logs.forEach(function(entry) {
+        if (entry.type === 'system') {
+          lines += '<div class="line system">[SYSTEM] ' + esc(entry.text) + '</div>';
+        } else if (entry.type === 'result') {
+          lines += '<div class="line result">[RESULT] ' + esc(entry.text) + '</div>';
+        } else if (entry.type === 'assistant' && entry.parts) {
+          entry.parts.forEach(function(p) {
+            if (p.type === 'text') {
+              lines += '<div class="line assistant-text">[CLAUDE] ' + esc(p.content) + '</div>';
+            } else if (p.type === 'tool_use') {
+              lines += '<div class="line tool-use">[' + esc(p.tool) + '] ' + esc(p.summary) + '</div>';
+            }
+          });
+        }
+      });
+
+      const isRunning = task.status === 'running';
+
+      panel.innerHTML = '<div class="terminal anim-in">'
+        + '<div class="terminal-bar">'
+        + '<div class="terminal-dot" style="background:#f87171"></div>'
+        + '<div class="terminal-dot" style="background:#fbbf24"></div>'
+        + '<div class="terminal-dot" style="background:#34d399"></div>'
+        + '<div class="title">session-' + selectedTaskId + '.log</div>'
+        + '</div>'
+        + '<div class="terminal-body">'
+        + lines
+        + (isRunning ? '<div class="line cursor-blink"></div>' : '')
+        + '</div>'
+        + '</div>';
+
+      // Scroll to bottom
+      var tbody = panel.querySelector('.terminal-body');
+      if (tbody) tbody.scrollTop = tbody.scrollHeight;
+    } catch (e) {
+      panel.innerHTML = '<div class="empty-state"><div class="msg">無法載入 Terminal</div></div>';
+    }
+  }
+
+  // --- Files tab ---
+  async function loadFiles() {
+    const panel = document.getElementById('panelContent');
+
+    try {
+      const files = await api('/api/tasks/' + selectedTaskId + '/files');
+
+      if (files.length === 0) {
+        panel.innerHTML = '<div class="empty-state"><div class="icon">&#128196;</div><div class="msg">尚無檔案變更</div></div>';
+        return;
+      }
+
+      let totalChanges = 0;
+      files.forEach(function(f) { totalChanges += f.changes; });
+
+      let html = '<div style="font-size:12px;color:var(--text-muted);margin-bottom:12px" class="anim-in">'
+        + files.length + ' 個檔案變更 &middot; <span style="color:var(--accent-green)">+' + totalChanges + '</span>'
+        + '</div><div class="file-list-wrap">';
+
+      files.forEach(function(f) {
+        html += '<div class="file-item anim-in">'
+          + '<span class="file-badge M">M</span>'
+          + '<span class="file-name">' + esc(f.file) + '</span>'
+          + '<span class="file-stats"><span class="plus">+' + f.changes + '</span></span>'
+          + '</div>';
+      });
+      html += '</div>';
+
+      panel.innerHTML = html;
+    } catch (e) {
+      panel.innerHTML = '<div class="empty-state"><div class="msg">無法載入檔案變更</div></div>';
+    }
+  }
+
+  // ========== TABS ==========
+
+  window.switchTab = function(tab, el) {
+    currentTab = tab;
+    document.querySelectorAll('.panel-tab').forEach(function(t) { t.classList.remove('active'); });
+    if (el) el.classList.add('active');
+    renderPanel();
+  };
+
+  window.switchView = function(view, el) {
+    document.querySelectorAll('.sidebar-item').forEach(function(i) { i.classList.remove('active'); });
+    if (el) el.classList.add('active');
+
+    var main = document.getElementById('mainContent');
+    if (view === 'stories') {
+      main.innerHTML = '<div class="main-header"><div class="main-title">Story 佇列</div>'
+        + '<button class="btn-primary" onclick="openModal()">&#9889; 新增 Agentic 任務</button></div>'
+        + '<div class="story-grid" id="storyGrid"></div>';
+      renderStories();
+    } else {
+      var labels = { containers: '容器狀態', skills: 'Skill 規則庫', kpi: 'KPI 儀表板' };
+      main.innerHTML = '<div class="main-header"><div class="main-title">' + (labels[view] || view) + '</div></div>'
+        + '<div class="empty-state"><div class="icon">&#128679;</div><div class="msg">Prototype 階段尚未實作</div></div>';
+    }
+  };
+
+  // ========== MODAL ==========
+
+  window.openModal = async function() {
+    document.getElementById('modalOverlay').classList.add('show');
+
+    // Load ADO stories
+    try {
+      const stories = await api('/api/ado/stories');
+      const select = document.getElementById('modalStorySelect');
+      select.innerHTML = '<option value="">-- 選擇 Story --</option>';
+      stories.forEach(function(s) {
+        var opt = document.createElement('option');
+        opt.value = s.id;
+        opt.textContent = '#' + s.id + ' [' + s.type + '] ' + s.title;
+        select.appendChild(opt);
+      });
+    } catch (e) {
+      console.warn('ADO stories load failed:', e);
+    }
+
+    // Sync select to input
+    document.getElementById('modalStorySelect').onchange = function() {
+      if (this.value) {
+        document.getElementById('modalWorkItemId').value = this.value;
+      }
+    };
+  };
+
+  window.closeModal = function(e) {
+    if (!e || e.target === document.getElementById('modalOverlay')) {
+      document.getElementById('modalOverlay').classList.remove('show');
+    }
+  };
+
+  window.dispatchTask = async function() {
+    var btn = document.getElementById('btnDispatch');
+    var workItemId = document.getElementById('modalWorkItemId').value.trim();
+    var repoUrl = document.getElementById('modalRepoUrl').value.trim();
+    var prompt = document.getElementById('modalPrompt').value.trim();
+
+    if (!workItemId || !repoUrl) {
+      alert('請填寫 Work Item ID 和 Repo URL');
+      return;
+    }
+
+    btn.disabled = true;
+    btn.innerHTML = '&#9203; 派發中...';
+
+    try {
+      var body = {
+        work_item_id: parseInt(workItemId),
+        repo_url: repoUrl
+      };
+      if (prompt) body.options = { prompt: prompt };
+
+      await api('/api/tasks', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body)
+      });
+
+      closeModal();
+      document.getElementById('modalWorkItemId').value = '';
+      document.getElementById('modalRepoUrl').value = '';
+      document.getElementById('modalPrompt').value = '';
+
+      setTimeout(loadTasks, 1500);
+    } catch (e) {
+      alert('派發失敗: ' + e.message);
+    } finally {
+      btn.disabled = false;
+      btn.innerHTML = '&#128640; 派發任務';
+    }
+  };
+
+  // ========== POLLING ==========
+
+  function startPolling() {
+    loadTasks();
+    pollTimer = setInterval(loadTasks, 5000);
+  }
+
+  // ========== UTILS ==========
+
+  function esc(str) {
+    if (!str) return '';
+    var div = document.createElement('div');
+    div.textContent = str;
+    return div.innerHTML;
+  }
+
+  function formatDuration(seconds) {
+    if (seconds < 60) return seconds.toFixed(0) + 's';
+    var m = Math.floor(seconds / 60);
+    var s = Math.round(seconds % 60);
+    return m + 'm ' + s + 's';
+  }
+
+  // ========== INIT ==========
+
+  document.addEventListener('DOMContentLoaded', startPolling);
+
+})();
+</script>
+</body>
+</html>
