@@ -393,11 +393,18 @@ class TaskManager:
         jsonl_path = self._find_latest_session(work_item_id)
         cost = 0.0
         duration_s = 0.0
+        num_turns = 0
+        started_at = ""
 
         if jsonl_path:
             stats = _extract_result_stats(jsonl_path)
             cost = stats.get("cost_usd", 0.0)
             duration_s = stats.get("duration_s", 0.0)
+            num_turns = stats.get("num_turns", 0)
+            # 從 session 檔名解析開始時間：session-YYYYMMDD-HHMMSS.jsonl
+            m = re.match(r"session-(\d{4})(\d{2})(\d{2})-(\d{2})(\d{2})(\d{2})\.jsonl$", jsonl_path.name)
+            if m:
+                started_at = f"{m.group(1)}-{m.group(2)}-{m.group(3)} {m.group(4)}:{m.group(5)}:{m.group(6)}"
 
         return {
             "id": work_item_id,
@@ -405,6 +412,8 @@ class TaskManager:
             "status": status,
             "cost_usd": cost,
             "duration_s": duration_s,
+            "num_turns": num_turns,
+            "started_at": started_at,
             "has_specs": (task_dir / "specs" / "_work-item-info.md").exists(),
             "has_repo": (task_dir / "repo").is_dir(),
             "has_logs": jsonl_path is not None,
@@ -493,7 +502,7 @@ def _has_result_event(jsonl_path: Path) -> bool:
 
 def _extract_result_stats(jsonl_path: Path) -> dict:
     """從 JSONL 的 result 事件擷取統計。"""
-    stats = {"cost_usd": 0.0, "duration_s": 0.0}
+    stats = {"cost_usd": 0.0, "duration_s": 0.0, "num_turns": 0}
     try:
         for line in _read_lines(jsonl_path):
             line = line.strip()
@@ -505,6 +514,7 @@ def _extract_result_stats(jsonl_path: Path) -> dict:
                     stats["cost_usd"] = event.get("total_cost_usd", 0.0) or event.get("cost_usd", 0.0)
                     duration_ms = event.get("duration_ms", 0)
                     stats["duration_s"] = duration_ms / 1000 if duration_ms else 0.0
+                    stats["num_turns"] = event.get("num_turns", 0)
                     break
             except json.JSONDecodeError:
                 continue

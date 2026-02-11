@@ -736,6 +736,113 @@ body {
   gap: 10px;
 }
 
+/* === HISTORY VIEW === */
+.history-summary {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px;
+  margin-bottom: 24px;
+}
+
+.history-stat {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 16px;
+  text-align: center;
+}
+
+.history-stat .val {
+  font-size: 22px;
+  font-weight: 700;
+  font-family: var(--font-mono);
+  line-height: 1;
+}
+
+.history-stat .label {
+  font-size: 11px;
+  color: var(--text-muted);
+  margin-top: 6px;
+}
+
+.history-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.history-item {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 14px 16px;
+  cursor: pointer;
+  transition: all 0.2s;
+  position: relative;
+  overflow: hidden;
+}
+
+.history-item::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 3px;
+  border-radius: 3px 0 0 3px;
+}
+
+.history-item.done::before { background: var(--accent-green); }
+.history-item.running::before { background: var(--accent-blue); }
+.history-item.queued::before { background: var(--accent-amber); }
+
+.history-item:hover {
+  border-color: var(--border-focus);
+  transform: translateY(-1px);
+  box-shadow: 0 4px 16px rgba(0,0,0,0.2);
+}
+
+.history-item.selected {
+  border-color: var(--accent-blue);
+  box-shadow: 0 0 0 1px var(--accent-blue);
+}
+
+.history-item .top-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 6px;
+}
+
+.history-item .item-id {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--accent-cyan);
+}
+
+.history-item .item-title {
+  font-size: 13px;
+  font-weight: 600;
+  margin-bottom: 8px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.history-item .item-stats {
+  display: flex;
+  gap: 16px;
+  font-size: 11px;
+  color: var(--text-muted);
+  font-family: var(--font-mono);
+  flex-wrap: wrap;
+}
+
+.history-item .item-stats .cost { color: var(--accent-amber); }
+.history-item .item-stats .duration { color: var(--accent-cyan); }
+.history-item .item-stats .turns { color: var(--accent-purple); }
+
 /* === EMPTY STATE === */
 .empty-state {
   display: flex;
@@ -802,6 +909,9 @@ body {
       <div class="sidebar-section-title">工作流程</div>
       <div class="sidebar-item active" onclick="switchView('stories', this)">
         <span class="icon">&#128203;</span> Story 佇列
+      </div>
+      <div class="sidebar-item" onclick="switchView('history', this)">
+        <span class="icon">&#128230;</span> 執行紀錄
       </div>
       <div class="sidebar-item" onclick="switchView('containers', this)">
         <span class="icon">&#128051;</span> 容器狀態
@@ -950,7 +1060,13 @@ body {
   async function loadTasks() {
     try {
       tasks = await api('/api/tasks');
-      renderStories();
+      // 更新目前可見的列表
+      if (document.querySelector('.history-list') || document.querySelector('.history-summary')) {
+        var main = document.getElementById('mainContent');
+        renderHistoryView(main);
+      } else if (document.getElementById('storyGrid')) {
+        renderStories();
+      }
       updateStats();
       // If a task is selected and it's running, refresh the panel
       if (selectedTaskId != null) {
@@ -1015,7 +1131,13 @@ body {
 
   window._selectTask = function(id) {
     selectedTaskId = id;
-    renderStories();
+    // 更新目前可見的列表（Story 佇列或執行紀錄）
+    if (document.querySelector('.history-list')) {
+      var main = document.getElementById('mainContent');
+      renderHistoryView(main);
+    } else {
+      renderStories();
+    }
     renderPanel();
   };
 
@@ -1186,12 +1308,76 @@ body {
         + '<button class="btn-primary" onclick="openModal()">&#9889; 新增 Agentic 任務</button></div>'
         + '<div class="story-grid" id="storyGrid"></div>';
       renderStories();
+    } else if (view === 'history') {
+      renderHistoryView(main);
     } else {
       var labels = { containers: '容器狀態', skills: 'Skill 規則庫', kpi: 'KPI 儀表板' };
       main.innerHTML = '<div class="main-header"><div class="main-title">' + (labels[view] || view) + '</div></div>'
         + '<div class="empty-state"><div class="icon">&#128679;</div><div class="msg">Prototype 階段尚未實作</div></div>';
     }
   };
+
+  // ========== HISTORY VIEW ==========
+
+  function renderHistoryView(main) {
+    // 篩選有 log 的任務（曾經執行過）
+    var executed = tasks.filter(function(t) { return t.has_logs; });
+    // 按 started_at 倒序排列
+    executed.sort(function(a, b) {
+      if (b.started_at && a.started_at) return b.started_at.localeCompare(a.started_at);
+      if (b.started_at) return 1;
+      if (a.started_at) return -1;
+      return b.id - a.id;
+    });
+
+    // 統計
+    var totalRuns = executed.length;
+    var totalCost = 0;
+    var totalDuration = 0;
+    var doneCount = 0;
+    executed.forEach(function(t) {
+      totalCost += t.cost_usd || 0;
+      totalDuration += t.duration_s || 0;
+      if (t.status === 'done') doneCount++;
+    });
+    var avgDuration = totalRuns > 0 ? totalDuration / totalRuns : 0;
+
+    var html = '<div class="main-header"><div class="main-title">執行紀錄 <small>' + totalRuns + ' 次執行</small></div></div>';
+
+    // 摘要統計卡片
+    html += '<div class="history-summary anim-in">'
+      + '<div class="history-stat"><div class="val" style="color:var(--accent-blue)">' + totalRuns + '</div><div class="label">總執行次數</div></div>'
+      + '<div class="history-stat"><div class="val" style="color:var(--accent-green)">' + doneCount + '</div><div class="label">成功完成</div></div>'
+      + '<div class="history-stat"><div class="val" style="color:var(--accent-amber)">$' + totalCost.toFixed(2) + '</div><div class="label">總費用</div></div>'
+      + '<div class="history-stat"><div class="val" style="color:var(--accent-cyan)">' + formatDuration(avgDuration) + '</div><div class="label">平均耗時</div></div>'
+      + '</div>';
+
+    if (executed.length === 0) {
+      html += '<div class="empty-state"><div class="icon">&#128230;</div><div class="msg">尚無執行紀錄。派發任務後，紀錄將顯示於此。</div></div>';
+    } else {
+      html += '<div class="history-list">';
+      executed.forEach(function(t, i) {
+        var isSelected = selectedTaskId === t.id;
+        html += '<div class="history-item ' + t.status + (isSelected ? ' selected' : '') + ' anim-in anim-delay-' + Math.min(i + 1, 5) + '"'
+          + ' onclick="window._selectTask(' + t.id + ')">'
+          + '<div class="top-row">'
+          + '<span class="item-id">#' + t.id + '</span>'
+          + '<span class="story-status ' + t.status + '"><span class="pulse"></span>' + getStatusLabel(t.status) + '</span>'
+          + '</div>'
+          + '<div class="item-title">' + esc(t.title || '(untitled)') + '</div>'
+          + '<div class="item-stats">'
+          + (t.started_at ? '<span>&#128197; ' + t.started_at + '</span>' : '')
+          + (t.cost_usd > 0 ? '<span class="cost">&#128176; $' + t.cost_usd.toFixed(4) + '</span>' : '')
+          + (t.duration_s > 0 ? '<span class="duration">&#9201; ' + formatDuration(t.duration_s) + '</span>' : '')
+          + (t.num_turns > 0 ? '<span class="turns">&#128260; ' + t.num_turns + ' turns</span>' : '')
+          + '</div>'
+          + '</div>';
+      });
+      html += '</div>';
+    }
+
+    main.innerHTML = html;
+  }
 
   // ========== MODAL ==========
 
